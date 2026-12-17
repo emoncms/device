@@ -35,7 +35,13 @@ function device_controller()
     if ($route->format == 'json')
     {
         if ($route->action == 'list') {
-            if ($session['userid']>0 && $session['read']) $result = $device->get_list($session['userid']);
+            if ($session['userid']>0 && $session['read']) {
+                $result = $device->get_list($session['userid']);
+                // Device keys grant input write access, omit on read only access
+                if (!$session['write']) {
+                    foreach ($result as $i => $d) unset($result[$i]['devicekey']);
+                }
+            }
         }
         else if ($route->action == "create") {
             if ($session['userid']>0 && $session['write']) $result = $device->create($session['userid'],get("nodeid"),get("name"),get("description"),get("type"),get("dkey"));

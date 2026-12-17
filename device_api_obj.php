@@ -31,7 +31,7 @@ function device_api_obj() {
       "parameters" => array(),
       "mode" => "read",
       "group" => tr("Device list & details"),
-      "notes" => tr("Returns id, nodeid, name, description, type, devicekey and the time of the last update for every device in the account, ordered by nodeid then name.")
+      "notes" => tr("Returns id, nodeid, name, description, type, devicekey and the time of the last update for every device in the account, ordered by nodeid then name. The devicekey is omitted when a read only key is used.")
     ),
     array(
       "description" => tr("Get device details"),
