@@ -141,6 +141,9 @@ class DeviceTemplate
             $template = $result;
         }
         if (!is_object($template)) $template = (object) $template;
+
+        $result = $this->check_template_ids($userid, $template);
+        if (!$result['success']) return $result;
         
         if (isset($template->feeds)) {
             $feeds = $template->feeds;
@@ -166,6 +169,29 @@ class DeviceTemplate
         }
         
         return array('success'=>true, 'message'=>'Device initialized');
+    }
+
+    // Templates can be supplied by the client, input and feed ids must belong to the user
+    protected function check_template_ids($userid, $template) {
+        $models = array('inputs'=>$this->input, 'feeds'=>$this->feed);
+
+        foreach ($models as $type => $model) {
+            if (!isset($template->$type)) continue;
+
+            foreach ($template->$type as $item) {
+                if (isset($item->action) && $item->action === 'create') {
+                    // Id is assigned on creation
+                    unset($item->id);
+                } else if (isset($item->id)) {
+                    if (!$model->access($userid, $item->id)) {
+                        $name = $type == 'inputs' ? 'Input' : 'Feed';
+                        return array('success'=>false, 'message'=>"$name does not exist");
+                    }
+                    $item->id = (int) $item->id;
+                }
+            }
+        }
+        return array('success'=>true);
     }
 
     protected function prepare_feeds($userid, $nodeid, $prefix, &$feeds) {

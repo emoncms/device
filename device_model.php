@@ -48,6 +48,7 @@ class Device
             $session['admin'] = 0;
             $session['lang'] = "en"; // API access is always in english
             $session['username'] = "API";
+            $session['apikey'] = 1; // authenticated with a key rather than an interactive login
             $session['deviceid'] = $this->redis->get("device:key:$devicekey:device");
             $session['nodeid'] = $this->redis->get("device:key:$devicekey:node");
             $this->redis->hMset("device:lastvalue:".$session['device'], array('time' => $time));
@@ -67,6 +68,7 @@ class Device
                 $session['admin'] = 0;
                 $session['lang'] = "en"; // API access is always in english
                 $session['username'] = "API";
+                $session['apikey'] = 1; // authenticated with a key rather than an interactive login
                 $session['deviceid'] = $id;
                 $session['nodeid'] = $nodeid;
                     
